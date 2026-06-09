@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 GitHub & Deploy Guide for Students</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1929;
+    --card: #211f35;
+    --border: #2e2b4a;
+    --accent: #7c6af7;
+    --accent2: #f7c86a;
+    --accent3: #6af7b8;
+    --accent4: #f76a8a;
+    --text: #e8e6ff;
+    --muted: #8b87b8;
+    --green: #4ade80;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --blue: #60a5fa;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1060 0%, #0f0e17 50%, #160a2a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 20px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(124,106,247,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero .rocket { font-size: 72px; display: block; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 900; line-height: 1.2; margin-bottom: 14px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0 auto 28px; }
+  .hero-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .hbadge { background: rgba(124,106,247,0.15); border: 1px solid rgba(124,106,247,0.4); color: var(--accent); padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+
+  /* ── NAV ── */
+  .nav-sticky { position: sticky; top: 0; z-index: 100; background: rgba(15,14,23,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 20px; }
+  .nav-inner { max-width: 960px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .ntab { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+  .ntab:hover { border-color: var(--accent); color: var(--text); }
+  .ntab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
+  .sec-icon { font-size: 40px; }
+  .sec-header h2 { font-size: 28px; font-weight: 900; }
+  .sec-header p { color: var(--muted); font-size: 15px; margin-top: 2px; }
+
+  /* ── STEP CARD ── */
+  .step-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; transition: border-color 0.2s; }
+  .step-card:hover { border-color: rgba(124,106,247,0.5); }
+  .step-head { padding: 18px 22px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-num.green { background: var(--green); color: #000; }
+  .step-num.orange { background: var(--orange); color: #000; }
+  .step-num.pink { background: var(--pink); color: #000; }
+  .step-num.blue { background: var(--blue); color: #000; }
+  .step-head-text { flex: 1; }
+  .step-head-text h3 { font-size: 17px; font-weight: 800; }
+  .step-head-text p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .step-tag { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; white-space: nowrap; margin-left: auto; }
+  .tag-once { background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+  .tag-each { background: rgba(74,222,128,0.12); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+  .tag-imp { background: rgba(244,114,182,0.12); color: var(--pink); border: 1px solid rgba(244,114,182,0.3); }
+  .step-body { padding: 0 22px 22px; display: block; }
+  .step-body p { color: #c5c0e8; font-size: 15px; margin-bottom: 12px; }
+  .step-body p:last-child { margin-bottom: 0; }
+
+  /* ── CODE BLOCKS ── */
+  .code-wrap { background: #0a0918; border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 12px 0; overflow: hidden; }
+  .code-label { background: var(--border); padding: 6px 14px; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; }
+  .copy-btn { background: rgba(124,106,247,0.2); border: none; color: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; }
+  .copy-btn:hover { background: rgba(124,106,247,0.4); }
+  .code-wrap pre { padding: 14px 16px; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.9; overflow-x: auto; color: #e2e0ff; }
+  .code-wrap pre .cmd { color: #6af7b8; }
+  .code-wrap pre .comment { color: #5a5580; }
+  .code-wrap pre .str { color: #f7c86a; }
+  .code-wrap pre .url { color: #60a5fa; text-decoration: underline; }
+  code { font-family: 'Fira Code', monospace; background: rgba(124,106,247,0.15); border: 1px solid rgba(124,106,247,0.25); border-radius: 4px; padding: 2px 7px; font-size: 13px; color: #b8b0ff; }
+
+  /* ── CALLOUTS ── */
+  .callout { border-radius: var(--radius-sm); padding: 14px 16px; margin: 12px 0; font-size: 14px; line-height: 1.7; display: flex; gap: 10px; }
+  .callout-icon { font-size: 20px; flex-shrink: 0; }
+  .tip { background: rgba(96,165,250,0.08); border-left: 3px solid var(--blue); color: #93c5fd; }
+  .warn { background: rgba(251,146,60,0.08); border-left: 3px solid var(--orange); color: #fdba74; }
+  .success { background: rgba(74,222,128,0.08); border-left: 3px solid var(--green); color: #86efac; }
+  .danger { background: rgba(244,114,182,0.08); border-left: 3px solid var(--pink); color: #f9a8d4; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li { padding: 6px 0; font-size: 14px; color: #c5c0e8; display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+  .checklist li::before { content: '✅'; flex-shrink: 0; }
+
+  /* ── FILE TREE ── */
+  .file-tree { background: #0a0918; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 2; margin: 12px 0; }
+  .file-tree .folder { color: var(--accent2); font-weight: 700; }
+  .file-tree .file { color: var(--muted); padding-left: 20px; }
+  .file-tree .file.must { color: var(--accent3); font-weight: 700; }
+  .file-tree .file.must::after { content: ' ← MUST HAVE THIS!'; color: var(--accent4); font-size: 11px; }
+
+  /* ── PLATFORM PICKER ── */
+  .platform-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0; }
+  .platform-card { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius); padding: 22px; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .platform-card:hover { transform: translateY(-3px); }
+  .platform-card.vercel:hover, .platform-card.vercel.sel { border-color: #fff; background: rgba(255,255,255,0.05); }
+  .platform-card.netlify:hover, .platform-card.netlify.sel { border-color: #00c7b7; background: rgba(0,199,183,0.05); }
+  .platform-card.streamlit:hover, .platform-card.streamlit.sel { border-color: #ff4b4b; background: rgba(255,75,75,0.05); }
+  .platform-card .plat-icon { font-size: 44px; margin-bottom: 10px; }
+  .platform-card h3 { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+  .platform-card p { font-size: 13px; color: var(--muted); }
+  .platform-card .plat-tag { display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+  .vercel .plat-tag { background: rgba(255,255,255,0.1); color: #fff; }
+  .netlify .plat-tag { background: rgba(0,199,183,0.1); color: #00c7b7; }
+  .streamlit .plat-tag { background: rgba(255,75,75,0.1); color: #ff4b4b; }
+
+  .platform-steps { display: none; }
+  .platform-steps.active { display: block; }
+
+  /* ── SCREEN MOCKUP ── */
+  .screen-mock { background: #0a0918; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin: 12px 0; }
+  .screen-mock .bar { background: var(--border); border-radius: 4px; padding: 6px 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; display: flex; gap: 6px; align-items: center; }
+  .screen-mock .bar span { font-family: 'Fira Code', monospace; }
+  .mock-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: var(--muted); }
+  .mock-row:last-child { border-bottom: none; }
+  .mock-btn { padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+  .mock-btn.dark { background: #fff; color: #000; }
+  .mock-btn.teal { background: #00c7b7; color: #000; }
+  .mock-btn.purple { background: var(--accent); color: #fff; }
+
+  /* ── CHEAT SHEET ── */
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 20px 0; }
+  .cheat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .cheat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+  .cheat-cmd { display: flex; flex-direction: column; gap: 6px; }
+  .cheat-cmd .cmd-row { background: #0a0918; border-radius: 6px; padding: 8px 12px; font-family: 'Fira Code', monospace; font-size: 12px; color: var(--accent3); }
+  .cheat-cmd .cmd-row span { color: var(--muted); font-family: 'Nunito', sans-serif; font-size: 12px; display: block; margin-top: 2px; }
+
+  /* ── COMPARE TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .compare-table th { background: var(--border); padding: 12px 16px; text-align: left; font-size: 13px; font-weight: 800; color: var(--muted); }
+  .compare-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 14px; color: #c5c0e8; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child { font-weight: 800; color: var(--text); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 32px; }
+  .progress-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 3px; transition: width 0.6s ease; }
+
+  /* ── GLOSSARY ── */
+  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 20px; }
+  .glossary-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+  .glossary-item .term { font-size: 14px; font-weight: 800; color: var(--accent2); margin-bottom: 4px; }
+  .glossary-item .def { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── ERROR BOX ── */
+  .error-block { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; }
+  .error-block .err-head { background: rgba(244,114,182,0.08); padding: 10px 14px; font-size: 13px; font-weight: 800; color: var(--pink); font-family: 'Fira Code', monospace; border-bottom: 1px solid var(--border); }
+  .error-block .err-fix { padding: 10px 14px; font-size: 13px; color: #c5c0e8; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .sec-header h2 { font-size: 22px; }
+    .step-head-text h3 { font-size: 15px; }
+    .hero h1 { font-size: 26px; }
+    .hero p { font-size: 15px; }
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── HIGHLIGHT ── */
+  .hl { color: var(--accent2); font-weight: 800; }
+  .hl-green { color: var(--accent3); font-weight: 800; }
+  .hl-pink { color: var(--accent4); font-weight: 800; }
+  .hl-blue { color: var(--blue); font-weight: 800; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="rocket">🚀</span>
+  <h1>From Zero to <span>Live Website</span><br>A Student's Complete Guide</h1>
+  <p>Learn GitHub, push your code, and deploy your project for FREE — step by step, no experience needed! 🎓</p>
+  <div class="hero-badges">
+    <span class="hbadge">🐣 Beginner Friendly</span>
+    <span class="hbadge">💸 100% Free</span>
+    <span class="hbadge">📖 Step-by-Step</span>
+    <span class="hbadge">🌍 Live on the Internet</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav-sticky">
+  <div class="nav-inner">
+    <button class="ntab active" onclick="show('github',this)">🐙 1. GitHub Setup</button>
+    <button class="ntab" onclick="show('push',this)">📤 2. Push Your Code</button>
+    <button class="ntab" onclick="show('vercel',this)">▲ 3. Vercel</button>
+    <button class="ntab" onclick="show('netlify',this)">🌐 4. Netlify</button>
+    <button class="ntab" onclick="show('streamlit',this)">🐍 5. Streamlit</button>
+    <button class="ntab" onclick="show('errors',this)">🔥 Fix Errors</button>
+    <button class="ntab" onclick="show('cheat',this)">📋 Cheat Sheet</button>
+    <button class="ntab" onclick="show('glossary',this)">📚 Glossary</button>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — GITHUB SETUP
+══════════════════════════════════════════════ -->
+<div class="section active fade-in" id="sec-github">
+  <div class="sec-header">
+    <span class="sec-icon">🐙</span>
+    <div>
+      <h2>Setting Up GitHub</h2>
+      <p>Do these steps once — you never need to repeat them! ✅</p>
+    </div>
+  </div>
+
+  <!-- WHAT IS GITHUB -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">💡</div>
+      <div class="step-head-text">
+        <h3>What even IS GitHub? 🤔</h3>
+        <p>Understand this before anything else</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Think of GitHub like <span class="hl">Google Drive — but specifically for code</span>. 💾</p>
+      <p>When you save a Word document on Google Drive, it's safe even if your computer breaks. GitHub does the same thing for your code files — it keeps them safe on the internet, tracks every single change you make, and lets you share your work with the world.</p>
+      <p>The journey from "code on your computer" to "live website on the internet" looks like this:</p>
+      <div class="code-wrap">
+        <div class="code-label">🗺️ The Big Picture</div>
+        <pre>
+  🖥️  Your Computer          →   keeps your code while you work
+   ↓  (git push)
+  🐙  GitHub                 →   stores your code safely online
+   ↓  (auto-deploy)
+  🌍  Live Website           →   anyone in the world can see it!</pre>
+      </div>
+      <div class="callout tip"><span class="callout-icon">💡</span><div>You don't need to memorize any of this right now. Just know that GitHub = safe storage for your code. That's it!</div></div>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-head-text">
+        <h3>Create Your Free GitHub Account 🎉</h3>
+        <p>Takes about 5 minutes</p>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p>1. Open your browser and go to <code>github.com</code> 🌐</p>
+      <p>2. Click the big green <span class="hl-green">Sign up</span> button</p>
+      <p>3. Fill in:</p>
+      <ul class="checklist">
+        <li>Your <strong>email address</strong> (use one you actually check!)</li>
+        <li>A <strong>strong password</strong> (write it down somewhere safe 🔒)</li>
+        <li>A <strong>username</strong> — this is your coding name on the internet!</li>
+      </ul>
+      <div class="callout tip"><span class="callout-icon">💡</span><div><strong>Username tip:</strong> Pick something professional like <code>sara-ahmed</code> or <code>rafi-codes</code> — not <code>coolkid123</code>! Teachers and companies will see this username one day. 😄</div></div>
+      <p>4. GitHub will ask you to solve a puzzle (to prove you're human, not a robot 🤖)</p>
+      <p>5. Click <span class="hl-green">Create account</span></p>
+      <p>6. <span class="hl">Check your email inbox</span> — GitHub sends you a code. Type it in to verify your account.</p>
+      <div class="callout success"><span class="callout-icon">🎊</span><div>You now have a GitHub account! You're officially a developer. Welcome to the club! 🥳</div></div>
+    </div>
+  </div>
+
+  <!-- INSTALL GIT -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-head-text">
+        <h3>Install Git on Your Computer 🔧</h3>
+        <p>The tool that connects your computer to GitHub</p>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p><span class="hl">GitHub (the website)</span> is different from <span class="hl-green">Git (the program)</span>. You need BOTH! 😅</p>
+      <p>Git is a small program you install on your computer. It's what actually sends your code files up to GitHub. Think of Git as the <em>delivery truck</em> 🚚 and GitHub as the <em>warehouse</em> 🏭.</p>
+
+      <hr class="divider">
+      <p>🪟 <strong>Windows Instructions:</strong></p>
+      <p>1. Go to <code>git-scm.com/download/win</code></p>
+      <p>2. It will automatically download — click the downloaded file to install</p>
+      <p>3. Keep clicking <span class="hl-green">Next</span> on every screen (the defaults are fine!)</p>
+      <p>4. At the end, click <span class="hl-green">Finish</span></p>
+      <p>5. Search for <span class="hl">"Git Bash"</span> in your Start menu and open it — this is your terminal! 🖥️</p>
+
+      <hr class="divider">
+      <p>🍎 <strong>Mac Instructions:</strong></p>
+      <p>1. Press <code>Cmd + Space</code>, type <span class="hl">Terminal</span>, press Enter</p>
+      <p>2. Type this and press Enter:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal</div>
+        <pre><span class="cmd">xcode-select --install</span></pre>
+      </div>
+      <p>3. A popup appears — click <span class="hl-green">Install</span> and wait (it takes a few minutes) ⏳</p>
+
+      <hr class="divider">
+      <p>✅ <strong>Check it worked</strong> — open your terminal and type:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal — type this to check</div>
+        <pre><span class="cmd">git --version</span></pre>
+      </div>
+      <div class="callout success"><span class="callout-icon">✅</span><div>If you see something like <code>git version 2.43.0</code> — Git is installed and ready! 🎉</div></div>
+      <div class="callout warn"><span class="callout-icon">⚠️</span><div>If you see <code>command not found</code> — Git is NOT installed yet. Go back and try the installation steps again!</div></div>
+    </div>
+  </div>
+
+  <!-- CONFIGURE GIT -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-head-text">
+        <h3>Tell Git Who You Are 🪪</h3>
+        <p>Git needs your name and email to label your work</p>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p>Before Git will work properly, you need to introduce yourself to it! 👋</p>
+      <p>Open your terminal (Git Bash on Windows, Terminal on Mac) and run these <strong>two commands</strong>. Replace the example name and email with YOUR real information:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal — run both commands</div>
+        <pre><span class="cmd">git config --global user.name <span class="str">"Your Full Name"</span></span>
+<span class="cmd">git config --global user.email <span class="str">"your@email.com"</span></span></pre>
+      </div>
+      <div class="callout warn"><span class="callout-icon">⚠️</span><div>Use the <strong>same email</strong> you signed up with on GitHub! And keep the quotes around your name and email — they're important.</div></div>
+      <p>Example of what it should look like:</p>
+      <div class="code-wrap">
+        <div class="code-label">Example</div>
+        <pre><span class="cmd">git config --global user.name <span class="str">"Rafi Ahmed"</span></span>
+<span class="cmd">git config --global user.email <span class="str">"rafi@gmail.com"</span></span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE REPO -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div class="step-head-text">
+        <h3>Create Your First Repository 📁</h3>
+        <p>A "repo" = one project folder on GitHub</p>
+      </div>
+      <span class="step-tag tag-each">📦 Per Project</span>
+    </div>
+    <div class="step-body">
+      <p>A <span class="hl">repository (repo)</span> is just a folder on GitHub for one project. Every new project gets its own repo. 📂</p>
+      <p>1. Log into <code>github.com</code></p>
+      <p>2. Click the <span class="hl">+</span> button in the top-right corner → click <span class="hl-green">New repository</span></p>
+      <p>3. Fill in this form:</p>
+
+      <div class="screen-mock">
+        <div class="bar">🌐 <span>github.com/new</span></div>
+        <div class="mock-row">
+          <span>📛 Repository name:</span>
+          <code>my-first-project</code>
+        </div>
+        <div class="mock-row">
+          <span>📝 Description (optional):</span>
+          <span style="color:var(--muted); font-size:13px;">My first website project</span>
+        </div>
+        <div class="mock-row">
+          <span>👁️ Visibility:</span>
+          <span style="color:var(--green); font-weight:800;">● Public (choose this!)</span>
+        </div>
+        <div class="mock-row">
+          <span>📄 Add a README file:</span>
+          <span style="color:var(--green);">✅ Check this box!</span>
+        </div>
+      </div>
+
+      <div class="callout warn"><span class="callout-icon">⚠️</span><div><strong>Repo name rules:</strong> Use <code>dashes-not-spaces</code> and all lowercase. ✅ <code>my-project</code>  ❌ <code>My Project</code></div></div>
+      <div class="callout warn"><span class="callout-icon">🌍</span><div>Choose <strong>Public</strong> — free deployment platforms (Vercel, Netlify) can only read Public repos on the free plan!</div></div>
+
+      <p>4. Scroll down and click the big green <span class="hl-green">Create repository</span> button!</p>
+      <div class="callout success"><span class="callout-icon">🎉</span><div>Your repo is created! You'll see your new empty project page on GitHub. Now let's put your code in it!</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — PUSH CODE
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-push">
+  <div class="sec-header">
+    <span class="sec-icon">📤</span>
+    <div>
+      <h2>Push Your Code to GitHub</h2>
+      <p>The 3 magic commands you'll use every single day 🪄</p>
+    </div>
+  </div>
+
+  <!-- OPEN TERMINAL -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num green">1</div>
+      <div class="step-head-text">
+        <h3>Open Terminal Inside Your Project Folder 📂</h3>
+        <p>You must be INSIDE your folder for commands to work</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The terminal needs to be looking at your project folder — like opening a specific drawer before looking inside it. 🗂️</p>
+
+      <p>🪟 <strong>Windows:</strong></p>
+      <ul class="checklist">
+        <li>Open your project folder in File Explorer</li>
+        <li>Right-click on an empty area inside the folder</li>
+        <li>Click <span class="hl">"Open Git Bash here"</span> (or "Open in Terminal")</li>
+      </ul>
+
+      <p>🍎 <strong>Mac:</strong></p>
+      <ul class="checklist">
+        <li>Open Terminal (Cmd + Space, type Terminal)</li>
+        <li>Type <code>cd </code> (with a space after it)</li>
+        <li>Drag your project folder from Finder INTO the Terminal window</li>
+        <li>Press Enter</li>
+      </ul>
+
+      <p>When it works, you'll see your folder name in the terminal like this:</p>
+      <div class="code-wrap">
+        <div class="code-label">What you should see</div>
+        <pre><span class="comment"># Windows Git Bash:</span>
+user@laptop MINGW64 ~/Desktop/my-first-project $
+
+<span class="comment"># Mac/Linux:</span>
+user@Macbook my-first-project %</pre>
+      </div>
+      <div class="callout tip"><span class="callout-icon">💡</span><div>See your folder name at the end? Good! You're in the right place. If you're in the wrong folder, ALL Git commands will fail! 😅</div></div>
+    </div>
+  </div>
+
+  <!-- COPY REPO LINK -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num green">2</div>
+      <div class="step-head-text">
+        <h3>Copy Your Repository Link from GitHub 🔗</h3>
+        <p>You need this to connect your folder to GitHub</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>1. Go to your repo page on GitHub</p>
+      <p>2. Click the green <span class="hl-green">Code</span> button (you'll see it near the top)</p>
+      <p>3. Make sure <span class="hl">HTTPS</span> is selected (not SSH)</p>
+      <p>4. Click the copy icon 📋 to copy the link</p>
+      <p>It looks like this:</p>
+      <div class="code-wrap">
+        <div class="code-label">🔗 Your repo link (example)</div>
+        <pre><span class="url">https://github.com/your-username/my-first-project.git</span></pre>
+      </div>
+      <div class="callout tip"><span class="callout-icon">💡</span><div>Select <strong>HTTPS</strong> not SSH! HTTPS is much easier for beginners. SSH requires extra setup with keys. Avoid it for now! 🔑</div></div>
+    </div>
+  </div>
+
+  <!-- FIRST TIME SETUP -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num green">3</div>
+      <div class="step-head-text">
+        <h3>Connect Your Folder to GitHub 🔌</h3>
+        <p>Do this once per project to link them together</p>
+      </div>
+      <span class="step-tag tag-once">🔁 Once Per Project</span>
+    </div>
+    <div class="step-body">
+      <p>Run these 3 commands one by one in your terminal. These <span class="hl">connect</span> your local folder to your GitHub repo:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal — run one by one</div>
+        <pre><span class="comment"># Step 1: Start Git tracking in this folder</span>
+<span class="cmd">git init</span>
+
+<span class="comment"># Step 2: Connect to YOUR GitHub repo (paste YOUR link!)</span>
+<span class="cmd">git remote add origin https://github.com/your-username/my-first-project.git</span>
+
+<span class="comment"># Step 3: Set the main branch name</span>
+<span class="cmd">git branch -M main</span></pre>
+      </div>
+      <div class="callout warn"><span class="callout-icon">⚠️</span><div>Replace the URL in Step 2 with YOUR actual repo link from GitHub — don't copy this example URL! Each person's link is different.</div></div>
+    </div>
+  </div>
+
+  <!-- THE 3 COMMANDS -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num green">4</div>
+      <div class="step-head-text">
+        <h3>The 3 Magic Commands 🪄 — Use These Every Day!</h3>
+        <p>add → commit → push — never skip any of them!</p>
+      </div>
+      <span class="step-tag tag-each">🔄 Every Update</span>
+    </div>
+    <div class="step-body">
+      <p>Every time you want to save and upload your code to GitHub, run these <span class="hl">3 commands in this exact order</span>:</p>
+
+      <div class="code-wrap">
+        <div class="code-label">🪄 Command 1: git add .</div>
+        <pre><span class="cmd">git add .</span>
+<span class="comment"># The dot (.) means "select ALL my files"
+# This is like putting all your homework papers into a folder 📁</span></pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-label">🪄 Command 2: git commit</div>
+        <pre><span class="cmd">git commit -m <span class="str">"added the homepage design"</span></span>
+<span class="comment"># This takes a snapshot of your work
+# The message in quotes describes WHAT you changed
+# Like writing a label on a photo before saving it 📸</span></pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-label">🪄 Command 3: git push</div>
+        <pre><span class="cmd">git push origin main</span>
+<span class="comment"># This uploads everything to GitHub!
+# Like pressing "send" on an email 📧</span></pre>
+      </div>
+
+      <div class="callout success"><span class="callout-icon">🎉</span><div>Go to your GitHub repo page and refresh — your files will appear there! You just pushed code to GitHub for the first time! 🚀</div></div>
+
+      <div class="callout tip"><span class="callout-icon">📸</span><div><strong>Good commit messages:</strong> <code>"added login button"</code>, <code>"fixed navbar bug"</code>, <code>"added dark mode"</code><br><strong>Bad messages:</strong> <code>"update"</code>, <code>"stuff"</code>, <code>"aaaaaa"</code> 😂 Write real descriptions — your future self will thank you!</div></div>
+    </div>
+  </div>
+
+  <!-- PAT TOKEN -->
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num green">5</div>
+      <div class="step-head-text">
+        <h3>Create a Personal Access Token (Password) 🔑</h3>
+        <p>GitHub doesn't accept your normal password anymore!</p>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p>When Git asks for your password the first time you push, <span class="hl-pink">your account password won't work!</span> 😱 GitHub switched to "tokens" for security. A token is like a special password just for Git.</p>
+      <p>Here's how to create one:</p>
+      <ul class="checklist">
+        <li>On GitHub, click your <strong>profile picture</strong> (top-right corner)</li>
+        <li>Click <strong>Settings</strong> (scroll down in the menu)</li>
+        <li>In the left sidebar, scroll all the way down and click <strong>Developer settings</strong></li>
+        <li>Click <strong>Personal access tokens</strong> → <strong>Tokens (classic)</strong></li>
+        <li>Click <strong>Generate new token</strong> → <strong>Generate new token (classic)</strong></li>
+        <li>Give it a name like <code>my-laptop-token</code></li>
+        <li>Set expiration to <strong>90 days</strong> or <strong>No expiration</strong></li>
+        <li>Under "Select scopes" — check the <strong>repo</strong> checkbox ✅</li>
+        <li>Scroll down and click <strong>Generate token</strong></li>
+      </ul>
+      <div class="callout danger"><span class="callout-icon">🚨</span><div><strong>COPY THE TOKEN IMMEDIATELY!</strong> GitHub only shows it ONCE. If you close the page without copying it, you'll have to make a new one. Save it in a notepad or password manager right now! 📋</div></div>
+      <p>When Git asks for a password in the terminal, paste this token (not your GitHub account password).</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — VERCEL
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-vercel">
+  <div class="sec-header">
+    <span class="sec-icon">▲</span>
+    <div>
+      <h2>Deploy on Vercel</h2>
+      <p>Best for: HTML, CSS, JS websites and React apps ⚡</p>
+    </div>
+  </div>
+
+  <div class="callout tip"><span class="callout-icon">💡</span><div><strong>What is Vercel?</strong> Vercel is a free hosting platform. You connect it to GitHub, and every time you push code, Vercel automatically updates your live website. Zero manual work after setup! 🤖</div></div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num orange">✅</div>
+      <div class="step-head-text">
+        <h3>Before You Start — Check Your Files! 📁</h3>
+        <p>Your project must be on GitHub already</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Make sure your code is already pushed to GitHub (use the steps in Tab 2). Also, your project MUST have a file called <code>index.html</code> as the main page:</p>
+      <div class="file-tree">
+        <div class="folder">📁 my-first-project/</div>
+        <div class="file must">index.html</div>
+        <div class="file">style.css</div>
+        <div class="file">script.js</div>
+        <div class="file">images/ (folder)</div>
+        <div class="file">README.md</div>
+      </div>
+      <div class="callout warn"><span class="callout-icon">⚠️</span><div>The main file MUST be named <code>index.html</code> — not <code>home.html</code> or <code>webpage.html</code>! Vercel looks specifically for <code>index.html</code>. 🔍</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num orange">1</div>
+      <div class="step-head-text">
+        <h3>Sign Up on Vercel 🖊️</h3>
+        <p>Use your GitHub account — it connects them automatically</p>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p>1. Go to <code>vercel.com/signup</code></p>
+      <p>2. Click <span class="hl">Continue with GitHub</span> — don't use email!</p>
+      <div class="screen-mock">
+        <div class="bar">🌐 <span>vercel.com/signup</span></div>
+        <div style="text-align:center; padding: 16px 0;">
+          <span class="mock-btn dark">⬛ Continue with GitHub</span>
+        </div>
+      </div>
+      <p>3. GitHub will ask "Do you want to authorize Vercel?" — click <span class="hl-green">Authorize Vercel</span></p>
+      <p>4. Vercel asks "What are you building?" — just click <span class="hl-green">Continue</span> or pick any option</p>
+      <div class="callout success"><span class="callout-icon">✅</span><div>Vercel is now connected to your GitHub. It can see all your repos!</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num orange">2</div>
+      <div class="step-head-text">
+        <h3>Import Your Project 📥</h3>
+        <p>Pick your GitHub repo and let Vercel do the work</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>1. On the Vercel dashboard, click <span class="hl">Add New...</span> → <span class="hl">Project</span></p>
+      <p>2. You'll see a list of all your GitHub repos:</p>
+
+      <div class="screen-mock">
+        <div class="bar">🌐 <span>vercel.com/new — Import Git Repository</span></div>
+        <div class="mock-row">
+          <span>📁 my-first-project</span>
+          <span class="mock-btn dark">Import</span>
+        </div>
+        <div class="mock-row">
+          <span>📁 another-old-project</span>
+          <span class="mock-btn dark" style="opacity:0.4">Import</span>
+        </div>
+      </div>
+
+      <p>3. Click <span class="hl">Import</span> next to your project</p>
+      <div class="callout tip"><span class="callout-icon">💡</span><div>Don't see your repo? Click <strong>"Adjust GitHub App Permissions"</strong> — GitHub might not have given Vercel access to that specific repo yet.</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num orange">3</div>
+      <div class="step-head-text">
+        <h3>Configure and Deploy 🚀</h3>
+        <p>Click one button and watch the magic happen!</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>You'll see a "Configure Project" screen with lots of options. For a simple HTML/CSS/JS project — <span class="hl-green">DON'T CHANGE ANYTHING!</span> Just scroll down and click:</p>
+      <div style="text-align:center; margin: 20px 0;">
+        <span class="mock-btn dark" style="padding: 12px 32px; font-size: 16px; border-radius: 8px;">▲ Deploy</span>
+      </div>
+      <p>Vercel will now build your project. Watch the progress! You'll see logs scrolling by (it looks fancy but just ignore them 😄).</p>
+      <p>This takes about <span class="hl">30–60 seconds</span> ⏳</p>
+      <div class="callout success"><span class="callout-icon">🎊</span><div>When you see <strong>confetti animation</strong> and the word "Congratulations!" — YOUR WEBSITE IS LIVE ON THE INTERNET! 🎉🎉🎉</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num orange">4</div>
+      <div class="step-head-text">
+        <h3>Get Your Live Link 🔗</h3>
+        <p>Share it with everyone — it works on any device!</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>After deployment, Vercel gives you a permanent free link that looks like this:</p>
+      <div class="code-wrap">
+        <div class="code-label">🌍 Your live website link</div>
+        <pre><span class="url">https://my-first-project.vercel.app</span>
+<span class="comment"># or sometimes something like:</span>
+<span class="url">https://my-first-project-yourusername.vercel.app</span></pre>
+      </div>
+      <p>Click it — your website is live! Share it with your friends, family, teacher — <span class="hl">anyone in the world can open it</span>! 🌍</p>
+
+      <div class="callout success"><span class="callout-icon">🤖</span><div><strong>Superpower unlocked!</strong> From now on, every time you run <code>git push origin main</code>, Vercel automatically rebuilds and updates your live website. You never need to come back to Vercel again!</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num orange">5</div>
+      <div class="step-head-text">
+        <h3>Check Your Deployment Status 📊</h3>
+        <p>See if your latest push worked or failed</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>On your Vercel dashboard, click your project name. You'll see all your deployments:</p>
+      <ul class="checklist">
+        <li><strong>🟢 Green dot</strong> = deployed successfully — your site is live with the latest code</li>
+        <li><strong>🔴 Red dot</strong> = something went wrong — click on it to see the error log</li>
+        <li><strong>🟡 Yellow dot</strong> = still building — wait a minute and refresh</li>
+        <li><strong>Deployments tab</strong> = full history of every push you've ever made</li>
+      </ul>
+      <div class="callout tip"><span class="callout-icon">💡</span><div>If you ever break your website by accident, you can click any old green deployment and select <strong>"Promote to Production"</strong> to go back to the old working version! Time machine! ⏰</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — NETLIFY
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-netlify">
+  <div class="sec-header">
+    <span class="sec-icon">🌐</span>
+    <div>
+      <h2>Deploy on Netlify</h2>
+      <p>Two ways to deploy — including drag & drop (no Git needed!) 🖱️</p>
+    </div>
+  </div>
+
+  <div class="callout tip"><span class="callout-icon">💡</span><div><strong>What is Netlify?</strong> Netlify is very similar to Vercel — free hosting for your websites. But it has a special <strong>drag and drop</strong> feature that lets you deploy without knowing Git at all! Great for beginners. 🎯</div></div>
+
+  <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">👇 Choose your method:</p>
+
+  <div class="platform-grid">
+    <div class="platform-card netlify" onclick="pickMethod('drag',this)" id="method-drag">
+      <div class="plat-icon">🖱️</div>
+      <h3>Drag & Drop</h3>
+      <p>Fastest! No Git knowledge needed at all.</p>
+      <span class="plat-tag">Beginner Friendly ⭐</span>
+    </div>
+    <div class="platform-card netlify" onclick="pickMethod('git',this)" id="method-git">
+      <div class="plat-icon">🔗</div>
+      <h3>GitHub Connect</h3>
+      <p>Auto-deploys every time you push code.</p>
+      <span class="plat-tag">Best for Updates</span>
+    </div>
+  </div>
+
+  <!-- DRAG & DROP -->
+  <div class="platform-steps" id="steps-drag">
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num blue">1</div>
+        <div class="step-head-text"><h3>Sign Up on Netlify 🖊️</h3></div>
+        <span class="step-tag tag-once">🔁 Do Once</span>
+      </div>
+      <div class="step-body">
+        <p>Go to <code>app.netlify.com/signup</code> → You can sign up with email OR GitHub — both work for drag and drop.</p>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num blue">2</div>
+        <div class="step-head-text"><h3>Check Your Files 📁</h3></div>
+      </div>
+      <div class="step-body">
+        <p>Just like Vercel, your main file must be called <code>index.html</code>:</p>
+        <div class="file-tree">
+          <div class="folder">📁 my-website/</div>
+          <div class="file must">index.html</div>
+          <div class="file">style.css</div>
+          <div class="file">images/</div>
+        </div>
+        <div class="callout warn"><span class="callout-icon">⚠️</span><div>Drag the <strong>whole folder</strong> — not individual files! If you drag just <code>index.html</code>, your CSS and images won't work.</div></div>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num blue">3</div>
+        <div class="step-head-text"><h3>Drag Your Folder! 🖱️</h3></div>
+      </div>
+      <div class="step-body">
+        <p>1. Go to <code>app.netlify.com/drop</code></p>
+        <p>2. You'll see a big drop zone area:</p>
+        <div class="screen-mock">
+          <div class="bar">🌐 <span>app.netlify.com/drop</span></div>
+          <div style="border: 2px dashed rgba(0,199,183,0.4); border-radius: 10px; text-align:center; padding: 28px; margin: 8px 0;">
+            <div style="font-size: 36px; margin-bottom: 8px;">📁</div>
+            <div style="font-size: 14px; color: var(--muted);">Drag and drop your site folder here</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Or click to browse</div>
+          </div>
+        </div>
+        <p>3. Open your File Explorer / Finder and find your project folder</p>
+        <p>4. Drag the whole folder onto that drop zone</p>
+        <p>5. Wait 10–30 seconds for the upload ⏳</p>
+        <div class="callout success"><span class="callout-icon">🎉</span><div>Your site is live with a random link like: <code>https://sparkly-fox-123abc.netlify.app</code> — share it immediately! 🥳</div></div>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num blue">4</div>
+        <div class="step-head-text"><h3>Change Your Site Name (Optional) ✏️</h3></div>
+      </div>
+      <div class="step-body">
+        <p>The random name like "sparkly-fox" is ugly 😂 You can change it:</p>
+        <ul class="checklist">
+          <li>Go to your Netlify dashboard → click your site</li>
+          <li>Click <strong>Site configuration</strong> → <strong>Change site name</strong></li>
+          <li>Type a new name like <code>sara-portfolio</code></li>
+          <li>Click <strong>Save</strong></li>
+        </ul>
+        <div class="callout success"><span class="callout-icon">✅</span><div>Your site is now at <code>https://sara-portfolio.netlify.app</code> — much better! 😄</div></div>
+        <div class="callout tip"><span class="callout-icon">💡</span><div><strong>To update your site</strong> with drag & drop: drag the updated folder onto <code>app.netlify.com/drop</code> again, then go to your site settings and click <strong>"Link to existing site"</strong> to keep the same URL.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GITHUB METHOD -->
+  <div class="platform-steps" id="steps-git">
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num blue">1</div>
+        <div class="step-head-text"><h3>Sign Up With GitHub 🖊️</h3></div>
+        <span class="step-tag tag-once">🔁 Do Once</span>
+      </div>
+      <div class="step-body">
+        <p>Go to <code>app.netlify.com/signup</code> → Click <span class="hl-green">Sign up with GitHub</span> → Authorize Netlify.</p>
+        <div class="callout success"><span class="callout-icon">✅</span><div>Netlify is now connected to GitHub and can see all your repos!</div></div>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num blue">2</div>
+        <div class="step-head-text"><h3>Add New Site from GitHub 🔗</h3></div>
+      </div>
+      <div class="step-body">
+        <p>1. On the Netlify dashboard, click <span class="hl">Add new site</span> → <span class="hl">Import an existing project</span></p>
+        <p>2. Click <span class="hl">Deploy with GitHub</span></p>
+        <p>3. A list of your GitHub repos appears — click on your project</p>
+        <p>4. On the next screen, <strong>leave all settings as default</strong></p>
+        <p>5. Click <span class="hl-green">Deploy [project-name]</span></p>
+        <p>Wait 20–30 seconds... and done! 🎉</p>
+        <div class="callout success"><span class="callout-icon">✅</span><div>Your site is live at something like <code>https://my-first-project.netlify.app</code></div></div>
+        <div class="callout tip"><span class="callout-icon">🤖</span><div>Just like Vercel — every <code>git push origin main</code> will automatically redeploy your Netlify site too!</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — STREAMLIT
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-streamlit">
+  <div class="sec-header">
+    <span class="sec-icon">🐍</span>
+    <div>
+      <h2>Deploy on Streamlit Cloud</h2>
+      <p>For Python apps — data science, ML, charts, dashboards 📊</p>
+    </div>
+  </div>
+
+  <div class="callout warn"><span class="callout-icon">🐍</span><div><strong>Streamlit is ONLY for Python!</strong> If your project is HTML/CSS/JS, use Vercel or Netlify instead. Streamlit turns a Python <code>.py</code> file into a live web app — no HTML needed!</div></div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num pink">1</div>
+      <div class="step-head-text">
+        <h3>Install Streamlit on Your Computer 🔧</h3>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p>Open your terminal and run:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal</div>
+        <pre><span class="cmd">pip install streamlit</span></pre>
+      </div>
+      <p>Test that it works:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal — test Streamlit</div>
+        <pre><span class="cmd">streamlit hello</span></pre>
+      </div>
+      <div class="callout success"><span class="callout-icon">✅</span><div>A browser tab should open automatically with a colorful Streamlit demo. If it does — Streamlit is installed and working! 🎉</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num pink">2</div>
+      <div class="step-head-text">
+        <h3>Set Up Your Project Files 📁</h3>
+        <p>You MUST have both of these files!</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Your project folder must contain these two files or deployment will fail:</p>
+      <div class="file-tree">
+        <div class="folder">📁 my-python-app/</div>
+        <div class="file must">app.py</div>
+        <div class="file must">requirements.txt</div>
+        <div class="file">data.csv  (your data files, if any)</div>
+        <div class="file">README.md</div>
+      </div>
+
+      <p><strong>What is requirements.txt?</strong> 🤔</p>
+      <p>It's a list of all the Python libraries your app uses. Streamlit Cloud reads this file to know what to install on their servers. Without it, your app will crash with "Module not found" errors! 💀</p>
+      <p>Create it by running this command in your terminal:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal — create requirements.txt</div>
+        <pre><span class="cmd">pip freeze > requirements.txt</span>
+<span class="comment"># This automatically lists all installed packages</span></pre>
+      </div>
+      <div class="callout tip"><span class="callout-icon">💡</span><div>If <code>pip freeze</code> creates a huge file with 100+ packages, just manually write a short <code>requirements.txt</code> with only what you actually import. Example below:</div></div>
+      <div class="code-wrap">
+        <div class="code-label">requirements.txt — example content</div>
+        <pre>streamlit
+pandas
+matplotlib
+numpy
+scikit-learn</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num pink">3</div>
+      <div class="step-head-text">
+        <h3>Write a Simple Streamlit App 🐍</h3>
+        <p>Here's a working example you can test right now!</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Put this code in your <code>app.py</code> file. It's a fully working Streamlit app!</p>
+      <div class="code-wrap">
+        <div class="code-label">app.py — starter template</div>
+        <pre><span class="cmd">import streamlit as st</span>
+<span class="cmd">import pandas as pd</span>
+
+<span class="comment"># This is the title that appears at the top</span>
+st.title(<span class="str">"🎉 My First Streamlit App!"</span>)
+
+<span class="comment"># Write text on the page</span>
+st.write(<span class="str">"Hello! This is my Python web app. 🐍"</span>)
+
+<span class="comment"># Interactive text input</span>
+name = st.text_input(<span class="str">"Enter your name:"</span>)
+<span class="cmd">if</span> name:
+    st.success(<span class="str">f"Welcome, {name}! Great to meet you! 👋"</span>)
+
+<span class="comment"># A simple chart</span>
+data = pd.DataFrame({
+    <span class="str">"Subjects"</span>: [<span class="str">"Math"</span>, <span class="str">"Science"</span>, <span class="str">"English"</span>, <span class="str">"Art"</span>],
+    <span class="str">"Score"</span>: [85, 92, 78, 95]
+}).set_index(<span class="str">"Subjects"</span>)
+st.bar_chart(data)</pre>
+      </div>
+      <p>Test it locally first:</p>
+      <div class="code-wrap">
+        <div class="code-label">Terminal — run your app locally</div>
+        <pre><span class="cmd">streamlit run app.py</span></pre>
+      </div>
+      <div class="callout success"><span class="callout-icon">✅</span><div>A browser window opens with your app running at <code>localhost:8501</code>. Test it locally before deploying! 🧪</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num pink">4</div>
+      <div class="step-head-text">
+        <h3>Push to GitHub 📤</h3>
+        <p>Both app.py AND requirements.txt must be on GitHub</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="code-wrap">
+        <div class="code-label">Terminal — push to GitHub</div>
+        <pre><span class="cmd">git add .</span>
+<span class="cmd">git commit -m <span class="str">"added streamlit app and requirements"</span></span>
+<span class="cmd">git push origin main</span></pre>
+      </div>
+      <div class="callout warn"><span class="callout-icon">⚠️</span><div>Go to your GitHub repo page and verify you can see BOTH <code>app.py</code> AND <code>requirements.txt</code> listed there. If requirements.txt is missing, your deployment will fail!</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num pink">5</div>
+      <div class="step-head-text">
+        <h3>Sign Up on Streamlit Cloud ☁️</h3>
+      </div>
+      <span class="step-tag tag-once">🔁 Do Once</span>
+    </div>
+    <div class="step-body">
+      <p>1. Go to <code>streamlit.io/cloud</code></p>
+      <p>2. Click <span class="hl-green">Get started</span> → <span class="hl-green">Sign in with GitHub</span></p>
+      <p>3. Authorize Streamlit to access your GitHub</p>
+      <div class="callout success"><span class="callout-icon">✅</span><div>Streamlit Cloud is now connected to GitHub!</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num pink">6</div>
+      <div class="step-head-text">
+        <h3>Deploy Your App! 🚀</h3>
+        <p>Pick your repo and click deploy!</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>1. On the Streamlit Cloud dashboard, click <span class="hl">New app</span></p>
+      <p>2. Fill in this form:</p>
+      <div class="screen-mock">
+        <div class="bar">🌐 <span>share.streamlit.io/new</span></div>
+        <div class="mock-row">
+          <span>📁 Repository:</span>
+          <code>your-username/my-python-app</code>
+        </div>
+        <div class="mock-row">
+          <span>🌿 Branch:</span>
+          <code>main</code>
+        </div>
+        <div class="mock-row">
+          <span>📄 Main file path:</span>
+          <code>app.py</code>
+        </div>
+      </div>
+      <p>3. Click <span class="hl-green">Deploy!</span></p>
+      <p>Streamlit will install all your packages from requirements.txt and start your app. The first deploy takes <span class="hl">1–5 minutes</span> ⏳ (be patient!)</p>
+      <div class="callout success"><span class="callout-icon">🎉</span><div>Your app is live at: <code>https://your-username-appname.streamlit.app</code> — share it with the world! 🌍</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — FIX ERRORS
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-errors">
+  <div class="sec-header">
+    <span class="sec-icon">🔥</span>
+    <div>
+      <h2>Fix Common Errors</h2>
+      <p>Don't panic! Every developer gets errors. Here's how to fix them 💪</p>
+    </div>
+  </div>
+
+  <div class="callout tip"><span class="callout-icon">😄</span><div>Getting errors is NORMAL! Even professional developers with 10+ years of experience get errors every day. The skill is learning how to read them and fix them. You've got this!</div></div>
+
+  <h3 style="font-size:18px; font-weight:800; margin: 24px 0 12px;">🐙 Git Errors</h3>
+
+  <div class="error-block">
+    <div class="err-head">❌ 'git' is not recognized as an internal or external command</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> Git is not installed on your computer.<br>
+      <strong>Fix:</strong> Go back to Section 1, Step 2 and install Git. Then close and reopen your terminal.
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ remote: Support for password authentication was removed</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> You used your account password instead of a Personal Access Token.<br>
+      <strong>Fix:</strong> Go to Section 2, Step 5 and create a Personal Access Token. Use that token as your password — not your account password!
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ error: failed to push some refs — hint: Updates were rejected because the remote contains work that you do not have locally</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> GitHub has newer changes that you don't have on your computer yet.<br>
+      <strong>Fix:</strong> Run this first, then push again:
+      <div class="code-wrap" style="margin-top:8px;">
+        <pre><span class="cmd">git pull origin main --allow-unrelated-histories</span>
+<span class="cmd">git push origin main</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ error: src refspec main does not match any</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> You haven't made a commit yet! You can't push empty air 😅<br>
+      <strong>Fix:</strong> Run these first:
+      <div class="code-wrap" style="margin-top:8px;">
+        <pre><span class="cmd">git add .</span>
+<span class="cmd">git commit -m <span class="str">"first commit"</span></span>
+<span class="cmd">git push origin main</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ fatal: not a git repository (or any of the parent directories): .git</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> You're running git commands in the wrong folder, or you forgot to run <code>git init</code>.<br>
+      <strong>Fix:</strong> Make sure you're inside your project folder, then run <code>git init</code> first.
+    </div>
+  </div>
+
+  <h3 style="font-size:18px; font-weight:800; margin: 24px 0 12px;">▲ Vercel Errors</h3>
+
+  <div class="error-block">
+    <div class="err-head">❌ Vercel deployment failed / Error: Build failed</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> There's a bug in your code (like a syntax error in JS).<br>
+      <strong>Fix:</strong> On Vercel dashboard, click your failed deployment → click <strong>"View Build Logs"</strong> → read the error message at the bottom → fix the bug in your code → push again.
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ Website shows blank/white page on Vercel</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> Your main file is not named <code>index.html</code>.<br>
+      <strong>Fix:</strong> Rename your main HTML file to exactly <code>index.html</code> (all lowercase), then push again.
+    </div>
+  </div>
+
+  <h3 style="font-size:18px; font-weight:800; margin: 24px 0 12px;">🌐 Netlify Errors</h3>
+
+  <div class="error-block">
+    <div class="err-head">❌ Page not found (404 error) after Netlify drag & drop</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> You dragged individual files instead of the whole folder, or the main file isn't named <code>index.html</code>.<br>
+      <strong>Fix:</strong> Make sure your main file is <code>index.html</code>, then drag the entire project folder (not individual files) onto <code>app.netlify.com/drop</code>.
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ Images/CSS not loading on Netlify</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> Your file paths in HTML use backslashes <code>\</code> (Windows style) instead of forward slashes <code>/</code>.<br>
+      <strong>Fix:</strong> Change all paths in your HTML to use forward slashes. Example: change <code>images\photo.jpg</code> to <code>images/photo.jpg</code>.
+    </div>
+  </div>
+
+  <h3 style="font-size:18px; font-weight:800; margin: 24px 0 12px;">🐍 Streamlit Errors</h3>
+
+  <div class="error-block">
+    <div class="err-head">❌ ModuleNotFoundError: No module named 'pandas'</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> The library name is missing from your <code>requirements.txt</code> file.<br>
+      <strong>Fix:</strong> Open <code>requirements.txt</code>, add <code>pandas</code> on a new line, save the file, then push to GitHub. Streamlit will reinstall automatically.
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ App is stuck on "Your app is in the oven" forever 🍕</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> Usually a missing library or a crash in your app code.<br>
+      <strong>Fix:</strong> Look at the spinning logs below the cooking message. There will be a red error somewhere. Read it carefully — it tells you exactly what's wrong!
+    </div>
+  </div>
+
+  <div class="error-block">
+    <div class="err-head">❌ FileNotFoundError: data.csv not found</div>
+    <div class="err-fix">
+      <strong>Problem:</strong> Your data file exists on your computer but wasn't pushed to GitHub. Streamlit Cloud only has access to files in your repo.<br>
+      <strong>Fix:</strong> Run <code>git add .</code> and <code>git push origin main</code> to also upload your data files.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 7 — CHEAT SHEET
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-cheat">
+  <div class="sec-header">
+    <span class="sec-icon">📋</span>
+    <div>
+      <h2>Student Cheat Sheet</h2>
+      <p>Save this page! These are the commands you'll use every single day 🔖</p>
+    </div>
+  </div>
+
+  <div class="cheat-grid">
+    <div class="cheat-card">
+      <h4>🔌 First Time Setup (Per Project)</h4>
+      <div class="cheat-cmd">
+        <div class="cmd-row">git init<span>Start tracking this folder</span></div>
+        <div class="cmd-row">git remote add origin [URL]<span>Connect to GitHub repo</span></div>
+        <div class="cmd-row">git branch -M main<span>Name the branch "main"</span></div>
+      </div>
+    </div>
+
+    <div class="cheat-card">
+      <h4>🪄 The 3 Daily Commands</h4>
+      <div class="cheat-cmd">
+        <div class="cmd-row">git add .<span>Select all changed files</span></div>
+        <div class="cmd-row">git commit -m "message"<span>Save a snapshot</span></div>
+        <div class="cmd-row">git push origin main<span>Upload to GitHub</span></div>
+      </div>
+    </div>
+
+    <div class="cheat-card">
+      <h4>📥 Getting Updates</h4>
+      <div class="cheat-cmd">
+        <div class="cmd-row">git pull origin main<span>Download latest from GitHub</span></div>
+        <div class="cmd-row">git clone [URL]<span>Download someone else's repo</span></div>
+      </div>
+    </div>
+
+    <div class="cheat-card">
+      <h4>🔍 Check What's Going On</h4>
+      <div class="cheat-cmd">
+        <div class="cmd-row">git status<span>See what files changed</span></div>
+        <div class="cmd-row">git log --oneline<span>See history of all commits</span></div>
+        <div class="cmd-row">git diff<span>See exactly what changed</span></div>
+      </div>
+    </div>
+
+    <div class="cheat-card">
+      <h4>📁 Required Files Per Platform</h4>
+      <div class="cheat-cmd">
+        <div class="cmd-row">Vercel & Netlify → index.html<span>Main HTML file must be named this</span></div>
+        <div class="cmd-row">Streamlit → app.py<span>Main Python file</span></div>
+        <div class="cmd-row">Streamlit → requirements.txt<span>Python libraries list</span></div>
+      </div>
+    </div>
+
+    <div class="cheat-card">
+      <h4>🌍 Free Deployment Links</h4>
+      <div class="cheat-cmd">
+        <div class="cmd-row">vercel.com<span>HTML / React / Next.js</span></div>
+        <div class="cmd-row">netlify.com<span>HTML / CSS / JS + drag & drop</span></div>
+        <div class="cmd-row">streamlit.io/cloud<span>Python apps only</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-size:18px; font-weight:800; margin: 28px 0 16px;">🏆 Platform Comparison</h3>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Platform</th>
+        <th>Best For</th>
+        <th>Python?</th>
+        <th>Drag & Drop?</th>
+        <th>Auto-Deploy?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>▲ Vercel</td>
+        <td>HTML, React, Next.js</td>
+        <td>❌ No</td>
+        <td>❌ No</td>
+        <td>✅ Yes</td>
+      </tr>
+      <tr>
+        <td>🌐 Netlify</td>
+        <td>HTML, CSS, JS sites</td>
+        <td>❌ No</td>
+        <td>✅ Yes!</td>
+        <td>✅ Yes</td>
+      </tr>
+      <tr>
+        <td>🐍 Streamlit</td>
+        <td>Python data apps</td>
+        <td>✅ Yes!</td>
+        <td>❌ No</td>
+        <td>✅ Yes</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:18px; font-weight:800; margin: 28px 0 16px;">📜 Golden Rules for Every Student</h3>
+  <ul class="checklist">
+    <li>Always run <code>git add .</code> → <code>git commit</code> → <code>git push</code> in order — never skip any step!</li>
+    <li>Write real commit messages like <code>"added contact form"</code> not just <code>"update"</code> 😄</li>
+    <li>Push your code often — it's like saving your game progress! 🎮</li>
+    <li>Your main HTML file MUST be named <code>index.html</code> for Vercel/Netlify</li>
+    <li>Streamlit MUST have a <code>requirements.txt</code> file or it will crash</li>
+    <li>NEVER put passwords, API keys, or secret data in files you push to a public repo! 🔐</li>
+    <li>Repo names: use lowercase-with-dashes only. No spaces, no capital letters</li>
+    <li>When you get an error — READ it slowly before panicking! It usually tells you exactly what's wrong 🧐</li>
+    <li>You CAN do this. Every developer was once a beginner. Keep going! 💪</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 8 — GLOSSARY
+══════════════════════════════════════════════ -->
+<div class="section fade-in" id="sec-glossary">
+  <div class="sec-header">
+    <span class="sec-icon">📚</span>
+    <div>
+      <h2>Glossary — Words Explained Simply</h2>
+      <p>All those confusing tech words explained like you're 12 years old 😄</p>
+    </div>
+  </div>
+
+  <div class="glossary-grid">
+    <div class="glossary-item">
+      <div class="term">🐙 Git</div>
+      <div class="def">A program on your computer that tracks changes to your code files and sends them to GitHub. Like a delivery truck for your code.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🌐 GitHub</div>
+      <div class="def">A website that stores your code safely online. Like Google Drive but for code. You can also share code with others here.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">📁 Repository (Repo)</div>
+      <div class="def">A folder on GitHub that holds one project. Each project gets its own repo. Short form: "repo".</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">📸 Commit</div>
+      <div class="def">Saving a snapshot of your project at a specific moment. Like taking a photo of your work so you can go back to it later.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">📤 Push</div>
+      <div class="def">Uploading your commits from your computer to GitHub. Like pressing "Send" on an email.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">📥 Pull</div>
+      <div class="def">Downloading the latest version of code from GitHub to your computer. Opposite of push.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🌿 Branch</div>
+      <div class="def">A separate version of your project where you can experiment safely. "main" is the main/official branch.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🖥️ Terminal / Command Line</div>
+      <div class="def">A text-based window where you type commands for your computer. Called "Terminal" on Mac, "Git Bash" or "Command Prompt" on Windows.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🚀 Deploy</div>
+      <div class="def">Publishing your project to the internet so everyone can see it. Going from "code on my computer" to "live website".</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">▲ Vercel</div>
+      <div class="def">A free service that reads your GitHub repo and hosts it as a live website. Best for HTML/JS/React projects.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🌐 Netlify</div>
+      <div class="def">Similar to Vercel — hosts your website for free. Also has a drag-and-drop option that doesn't need Git.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🐍 Streamlit</div>
+      <div class="def">A service that hosts Python apps as web pages. You write Python code and it becomes a website — no HTML needed!</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">📋 requirements.txt</div>
+      <div class="def">A file for Python projects that lists all the libraries used. Streamlit Cloud reads this to install the right packages.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🔑 Personal Access Token (PAT)</div>
+      <div class="def">A special password for Git (not your GitHub account password). You create it on GitHub and use it when Git asks for authentication.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🌍 Hosting</div>
+      <div class="def">Storing your website files on a server that's always connected to the internet, so people can visit it anytime.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">🔗 HTTPS</div>
+      <div class="def">A secure way to connect to GitHub. When Git asks for a connection method, always choose HTTPS — it's the easiest for beginners.</div>
+    </div>
+  </div>
+</div>
+
+</div> <!-- /container -->
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+    const sec = document.getElementById('sec-' + id);
+    sec.classList.add('active');
+    sec.classList.remove('fade-in');
+    void sec.offsetWidth;
+    sec.classList.add('fade-in');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function pickMethod(method, el) {
+    document.querySelectorAll('#sec-netlify .platform-card').forEach(c => c.classList.remove('sel'));
+    document.querySelectorAll('.platform-steps').forEach(s => s.classList.remove('active'));
+    el.classList.add('sel');
+    document.getElementById('steps-' + method).classList.add('active');
+  }
+
+  // Copy code buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const pre = this.closest('.code-wrap').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        this.textContent = '✅ Copied!';
+        setTimeout(() => this.textContent = '📋 Copy', 1500);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
